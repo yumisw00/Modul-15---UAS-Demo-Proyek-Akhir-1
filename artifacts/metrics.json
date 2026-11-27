@@ -1,0 +1,235 @@
+{
+  "generated_at_utc": "2026-11-27T14:04:50.025803+00:00",
+  "dataset": {
+    "source_name": "Employment Scam Aegean Dataset (EMSCAD)",
+    "license": "CC0: Public Domain",
+    "total_rows": 17880,
+    "total_rows_fmt": "17.880",
+    "total_columns_raw": 18,
+    "legit_count": 17014,
+    "legit_count_fmt": "17.014",
+    "fraud_count": 866,
+    "fraud_count_fmt": "866",
+    "fraud_rate_pct": 4.84,
+    "missing_values_selected_total": 23738,
+    "missing_values_all_columns_total": 70106,
+    "missing_values_by_column": {
+      "title": 0,
+      "company_profile": 3308,
+      "description": 1,
+      "requirements": 2696,
+      "benefits": 7212,
+      "employment_type": 3471,
+      "required_experience": 7050,
+      "telecommuting": 0,
+      "has_company_logo": 0,
+      "has_questions": 0,
+      "fraudulent": 0
+    },
+    "train_rows": 14304,
+    "train_rows_fmt": "14.304",
+    "test_rows": 3576,
+    "test_rows_fmt": "3.576",
+    "train_frauds": 693,
+    "test_frauds": 173,
+    "test_legits": 3403,
+    "text_columns_combined": [
+      "title",
+      "company_profile",
+      "description",
+      "requirements",
+      "benefits"
+    ],
+    "categorical_features": [
+      "employment_type",
+      "required_experience"
+    ],
+    "binary_features": [
+      "telecommuting",
+      "has_company_logo",
+      "has_questions"
+    ],
+    "features_used": [
+      "combined_text",
+      "employment_type",
+      "required_experience",
+      "telecommuting",
+      "has_company_logo",
+      "has_questions"
+    ],
+    "dropped_id_columns": [
+      "job_id"
+    ]
+  },
+  "best_model_key": "logistic_regression",
+  "best_model_name": "Logistic Regression (Balanced)",
+  "models": {
+    "logistic_regression": {
+      "model_key": "logistic_regression",
+      "model_name": "Logistic Regression (Balanced)",
+      "accuracy": 0.9723,
+      "precision": 0.6529,
+      "recall": 0.9133,
+      "f1_score": 0.7614,
+      "roc_auc": 0.9916,
+      "accuracy_pct": 97.23,
+      "precision_pct": 65.29,
+      "recall_pct": 91.33,
+      "f1_score_pct": 76.14,
+      "roc_auc_pct": 99.16,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            3319,
+            84
+          ],
+          [
+            15,
+            158
+          ]
+        ],
+        "tn": 3319,
+        "fp": 84,
+        "fn": 15,
+        "tp": 158
+      }
+    },
+    "complement_nb": {
+      "model_key": "complement_nb",
+      "model_name": "Complement Naive Bayes",
+      "accuracy": 0.8663,
+      "precision": 0.2528,
+      "recall": 0.9017,
+      "f1_score": 0.3949,
+      "roc_auc": 0.954,
+      "accuracy_pct": 86.63,
+      "precision_pct": 25.28,
+      "recall_pct": 90.17,
+      "f1_score_pct": 39.49,
+      "roc_auc_pct": 95.4,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            2942,
+            461
+          ],
+          [
+            17,
+            156
+          ]
+        ],
+        "tn": 2942,
+        "fp": 461,
+        "fn": 17,
+        "tp": 156
+      }
+    }
+  },
+  "top_features": [
+    {
+      "rank": 1,
+      "raw_feature": "tfidf__link",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"link\"",
+      "weight": 6.1632
+    },
+    {
+      "rank": 2,
+      "raw_feature": "tfidf__high school",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"high school\"",
+      "weight": 4.5656
+    },
+    {
+      "rank": 3,
+      "raw_feature": "tfidf__000",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"000\"",
+      "weight": 4.5203
+    },
+    {
+      "rank": 4,
+      "raw_feature": "tfidf__aptitude",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"aptitude\"",
+      "weight": 4.286
+    },
+    {
+      "rank": 5,
+      "raw_feature": "tfidf__money",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"money\"",
+      "weight": 4.1809
+    },
+    {
+      "rank": 6,
+      "raw_feature": "tfidf__data entry",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"data entry\"",
+      "weight": 3.8888
+    },
+    {
+      "rank": 7,
+      "raw_feature": "tfidf__leveraging",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"leveraging\"",
+      "weight": 3.6373
+    },
+    {
+      "rank": 8,
+      "raw_feature": "tfidf__earn",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"earn\"",
+      "weight": 3.5576
+    },
+    {
+      "rank": 9,
+      "raw_feature": "tfidf__signing",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"signing\"",
+      "weight": 3.3533
+    },
+    {
+      "rank": 10,
+      "raw_feature": "tfidf__compensation package",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"compensation package\"",
+      "weight": 3.2448
+    },
+    {
+      "rank": 11,
+      "raw_feature": "tfidf__offshore",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"offshore\"",
+      "weight": 3.2367
+    },
+    {
+      "rank": 12,
+      "raw_feature": "tfidf__encouraged",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"encouraged\"",
+      "weight": 3.2299
+    },
+    {
+      "rank": 13,
+      "raw_feature": "tfidf__oil gas",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"oil gas\"",
+      "weight": 3.1668
+    },
+    {
+      "rank": 14,
+      "raw_feature": "tfidf__cultural",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"cultural\"",
+      "weight": 2.9823
+    },
+    {
+      "rank": 15,
+      "raw_feature": "tfidf__28",
+      "category": "Teks (TF-IDF)",
+      "label_id": "\"28\"",
+      "weight": 2.9529
+    }
+  ]
+}

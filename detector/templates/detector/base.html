@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JobGuard — Sistem Cerdas Deteksi Lowongan Kerja Palsu berbasis NLP TF-IDF, Machine Learning, dan Django.">
+  <title>{% block title %}JobGuard — Sistem Deteksi Lowongan Kerja Palsu{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'detector/style.css' %}">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <div class="container site-nav-inner">
+      <a href="{% url 'detector:index' %}" class="brand">
+        <span class="brand-mark" aria-hidden="true">J</span>
+        <span>Job<span class="brand-accent">Guard</span></span>
+      </a>
+      <div class="nav-meta">
+        <span class="nav-static-text">Sistem Cerdas · Machine Learning</span>
+        {% if active_page == 'evaluation' %}
+          <a href="{% url 'detector:index' %}" class="nav-pill-link">Kembali ke Beranda</a>
+        {% else %}
+          <a href="{% url 'detector:evaluation' %}" class="nav-pill-link">Detail Evaluasi</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  {% block hero %}{% endblock %}
+
+  <main class="page-main">
+    <div class="container">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Sistem Cerdas Deteksi Lowongan Kerja Palsu</span>
+      <span>Django &middot; Scikit-learn &middot; TF-IDF</span>
+    </div>
+  </footer>
+
+  <!-- Modal Lightbox Pembesaran Grafik (Offline-Safe) -->
+  <div id="chart-lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title" hidden>
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <h3 id="lightbox-title" class="lightbox-title">Detail Visualisasi Model</h3>
+        <button type="button" id="lightbox-close" class="lightbox-close">Tutup</button>
+      </div>
+      <img id="lightbox-img" class="lightbox-img" src="" alt="">
+    </div>
+  </div>
+
+  <script src="{% static 'detector/app.js' %}"></script>
+</body>
+</html>

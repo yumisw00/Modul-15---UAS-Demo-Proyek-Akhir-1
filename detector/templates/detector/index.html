@@ -1,0 +1,577 @@
+{% extends "detector/base.html" %}
+{% load l10n static %}
+
+{% block title %}JobGuard — Sistem Deteksi Lowongan Kerja Palsu{% endblock %}
+
+{% block hero %}
+<section class="hero">
+  <div class="container hero-layout">
+    <div class="hero-content">
+      <div class="hero-status">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Sistem deteksi aktif</span>
+      </div>
+      <span class="eyebrow">RECRUITMENT FRAUD INTELLIGENCE</span>
+      <h1>
+        Deteksi lowongan kerja palsu,
+        <span class="hero-highlight">mulai dari sini.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Verifikasi keaslian iklan lowongan kerja dari pola teks dan kelengkapan metadata rekrutmen sebelum Anda mengirimkan lamaran atau data pribadi.
+      </p>
+      <a href="#analisis" class="hero-cta">
+        <span>Mulai analisis</span>
+        <span class="hero-cta-arrow" aria-hidden="true">&#8599;</span>
+      </a>
+    </div>
+
+    <div class="hero-visual" aria-label="Ringkasan performa model">
+      <div class="hero-orbit hero-orbit-outer" aria-hidden="true"></div>
+      <div class="hero-orbit hero-orbit-inner" aria-hidden="true"></div>
+
+      <div class="hero-floating-note note-top-left">
+        <span class="floating-note-icon mint" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+        </span>
+        <div>
+          <strong>Verifikasi sebelum melamar</strong>
+          <small>Saran keamanan &amp; deteksi red flag</small>
+        </div>
+      </div>
+
+      <div class="hero-insight-card">
+        <div class="insight-header">
+          <span class="insight-title-wrap">
+            <span class="insight-icon-box" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"></path><path d="m16.2 7.8 2.9-2.9"></path><path d="M18 12h4"></path><path d="m16.2 16.2 2.9 2.9"></path><path d="M12 18v4"></path><path d="m4.9 19.1 2.9-2.9"></path><path d="M2 12h4"></path><path d="m4.9 4.9 2.9 2.9"></path></svg>
+            </span>
+            <span class="insight-label">FRAUD INSIGHT</span>
+          </span>
+          <span class="insight-live"><span class="insight-live-dot" aria-hidden="true"></span> LIVE</span>
+        </div>
+        <div class="insight-metric">
+          {{ best_model_metrics.roc_auc_pct }}%<small>ROC-AUC</small>
+        </div>
+        <p class="insight-caption">
+          {{ best_model_metrics.model_name }} pada {{ dataset_info.test_rows_fmt }} data uji bebas leakage.
+        </p>
+        <div class="insight-bars" aria-hidden="true">
+          <span style="height: 36%;"></span>
+          <span style="height: 58%;"></span>
+          <span style="height: 44%;"></span>
+          <span style="height: 76%;"></span>
+          <span style="height: 62%;"></span>
+          <span style="height: 88%;"></span>
+          <span style="height: 54%;"></span>
+          <span style="height: 94%;"></span>
+          <span style="height: 70%;"></span>
+          <span style="height: 84%;"></span>
+          <span style="height: 66%;"></span>
+          <span style="height: 96%;"></span>
+        </div>
+      </div>
+
+      <div class="hero-floating-note note-bottom-right">
+        <span class="floating-note-icon indigo" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"></path></svg>
+        </span>
+        <div>
+          <strong>Berbasis {{ dataset_info.total_rows_fmt }} data lowongan</strong>
+          <small>Dataset resmi EMSCAD (CC0)</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<!-- BARIS 3 KARTU STATISTIK MENGAMBANG -->
+<section class="quick-stats" aria-label="Ringkasan statistik sistem">
+  <article class="quick-stat">
+    <span class="quick-stat-icon purple" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+    </span>
+    <div>
+      <strong class="quick-stat-value">{{ total_history_count }}</strong>
+      <span class="quick-stat-label">riwayat analisis tersimpan</span>
+    </div>
+  </article>
+
+  <article class="quick-stat">
+    <span class="quick-stat-icon mint" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </span>
+    <div>
+      <strong class="quick-stat-value">{{ best_model_metrics.roc_auc_pct }}%</strong>
+      <span class="quick-stat-label">ROC-AUC {{ best_model_metrics.model_name }}</span>
+    </div>
+  </article>
+
+  <article class="quick-stat">
+    <span class="quick-stat-icon peach" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+    </span>
+    <div>
+      <strong class="quick-stat-value">AI + NLP</strong>
+      <span class="quick-stat-label">TF-IDF + ML &middot; {{ dataset_info.total_rows_fmt }} data</span>
+    </div>
+  </article>
+</section>
+
+<!-- SEKSI 01 / 03: FORM ANALISIS LOWONGAN & HASIL PREDIKSI -->
+<section id="analisis" class="content-section">
+  <div class="section-card">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">ANALISIS LOWONGAN</span>
+        <h2>Periksa keaslian iklan lowongan kerja</h2>
+        <p>Masukkan informasi teks lowongan beserta metadata pendukung untuk mendeteksi potensi penipuan rekrutmen.</p>
+      </div>
+      <div class="step-badge">
+        <span class="step-current">01</span>
+        <span class="step-total">/ 03</span>
+      </div>
+    </div>
+
+    <div class="preset-bar">
+      <span class="preset-title">Contoh Data Uji Cepat (EMSCAD)</span>
+      <div class="preset-actions">
+        <button type="button" id="btn-preset-real" class="btn-pill btn-pill-normal">
+          Isi Contoh Lowongan Asli
+        </button>
+        <button type="button" id="btn-preset-fake" class="btn-pill btn-pill-fail">
+          Isi Contoh Lowongan Palsu
+        </button>
+      </div>
+    </div>
+
+    {% if form.errors %}
+      <div id="form-error-banner" class="alert-form-error" role="alert">
+        Mohon lengkapi atau perbaiki kolom yang ditandai sebelum menjalankan analisis lowongan.
+      </div>
+    {% endif %}
+
+    <form id="job-analysis-form" method="post" action="{% url 'detector:index' %}#analisis" novalidate>
+      {% csrf_token %}
+      <div class="form-grid">
+        <!-- JUDUL LOWONGAN (LEBAR PENUH) -->
+        <div class="field-col full-width">
+          <div class="field-label-row">
+            <label for="{{ form.title.id_for_label }}">{{ form.title.label }}</label>
+            <span class="live-badge" data-field-badge="title">Menunggu isi</span>
+          </div>
+          <div class="input-shell">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+            </span>
+            {{ form.title }}
+          </div>
+          <div class="field-hint">{{ form.title.help_text }}</div>
+          {% if form.title.errors %}
+            <ul class="error-list">{% for err in form.title.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <!-- TIPE PEKERJAAN & PENGALAMAN (2 KOLOM) -->
+        <div class="field-col">
+          <div class="field-label-row">
+            <label for="{{ form.employment_type.id_for_label }}">{{ form.employment_type.label }}</label>
+            <span class="live-badge is-filled" data-field-badge="employment_type">Terisi</span>
+          </div>
+          <div class="input-shell">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            </span>
+            {{ form.employment_type }}
+          </div>
+          <div class="field-hint">{{ form.employment_type.help_text }}</div>
+          {% if form.employment_type.errors %}
+            <ul class="error-list">{% for err in form.employment_type.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="field-col">
+          <div class="field-label-row">
+            <label for="{{ form.required_experience.id_for_label }}">{{ form.required_experience.label }}</label>
+            <span class="live-badge is-filled" data-field-badge="required_experience">Terisi</span>
+          </div>
+          <div class="input-shell">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+            </span>
+            {{ form.required_experience }}
+          </div>
+          <div class="field-hint">{{ form.required_experience.help_text }}</div>
+          {% if form.required_experience.errors %}
+            <ul class="error-list">{% for err in form.required_experience.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <!-- 3 KARTU CHECKBOX METADATA -->
+        <div class="field-col full-width">
+          <div class="field-label-row">
+            <label>Sinyal Metadata Rekrutmen</label>
+            <span class="live-badge is-filled">3 indikator biner</span>
+          </div>
+          <div class="metadata-grid">
+            <label class="meta-card" for="{{ form.has_company_logo.id_for_label }}" data-meta-card>
+              <div class="meta-card-left">
+                {{ form.has_company_logo }}
+                <div>
+                  <span class="meta-card-title">{{ form.has_company_logo.label }}</span>
+                  <span class="meta-card-desc">{{ form.has_company_logo.help_text }}</span>
+                </div>
+              </div>
+              <span class="live-badge" data-field-badge="has_company_logo">Aktif</span>
+            </label>
+
+            <label class="meta-card" for="{{ form.has_questions.id_for_label }}" data-meta-card>
+              <div class="meta-card-left">
+                {{ form.has_questions }}
+                <div>
+                  <span class="meta-card-title">{{ form.has_questions.label }}</span>
+                  <span class="meta-card-desc">{{ form.has_questions.help_text }}</span>
+                </div>
+              </div>
+              <span class="live-badge" data-field-badge="has_questions">Aktif</span>
+            </label>
+
+            <label class="meta-card" for="{{ form.telecommuting.id_for_label }}" data-meta-card>
+              <div class="meta-card-left">
+                {{ form.telecommuting }}
+                <div>
+                  <span class="meta-card-title">{{ form.telecommuting.label }}</span>
+                  <span class="meta-card-desc">{{ form.telecommuting.help_text }}</span>
+                </div>
+              </div>
+              <span class="live-badge" data-field-badge="telecommuting">Tidak aktif</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- PROFIL PERUSAHAAN -->
+        <div class="field-col full-width">
+          <div class="field-label-row">
+            <label for="{{ form.company_profile.id_for_label }}">{{ form.company_profile.label }}</label>
+            <span class="live-badge" data-field-badge="company_profile">Menunggu isi</span>
+          </div>
+          <div class="input-shell input-shell-textarea">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M5 21V7l8-4v18"></path><path d="M19 21V11l-6-4"></path><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"></path></svg>
+            </span>
+            {{ form.company_profile }}
+          </div>
+          <div class="field-hint">{{ form.company_profile.help_text }}</div>
+          {% if form.company_profile.errors %}
+            <ul class="error-list">{% for err in form.company_profile.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <!-- DESKRIPSI PEKERJAAN (WAJIB) -->
+        <div class="field-col full-width">
+          <div class="field-label-row">
+            <label for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+            <span class="live-badge" data-field-badge="description">Menunggu isi</span>
+          </div>
+          <div class="input-shell input-shell-textarea">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            </span>
+            {{ form.description }}
+          </div>
+          <div class="field-hint">{{ form.description.help_text }}</div>
+          {% if form.description.errors %}
+            <ul class="error-list">{% for err in form.description.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <!-- PERSYARATAN & BENEFIT (2 KOLOM) -->
+        <div class="field-col">
+          <div class="field-label-row">
+            <label for="{{ form.requirements.id_for_label }}">{{ form.requirements.label }}</label>
+            <span class="live-badge" data-field-badge="requirements">Menunggu isi</span>
+          </div>
+          <div class="input-shell input-shell-textarea">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            </span>
+            {{ form.requirements }}
+          </div>
+          <div class="field-hint">{{ form.requirements.help_text }}</div>
+          {% if form.requirements.errors %}
+            <ul class="error-list">{% for err in form.requirements.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+
+        <div class="field-col">
+          <div class="field-label-row">
+            <label for="{{ form.benefits.id_for_label }}">{{ form.benefits.label }}</label>
+            <span class="live-badge" data-field-badge="benefits">Menunggu isi</span>
+          </div>
+          <div class="input-shell input-shell-textarea">
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"></path><path d="M2 7h20v5H2z"></path><path d="M12 22V7"></path><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path></svg>
+            </span>
+            {{ form.benefits }}
+          </div>
+          <div class="field-hint">{{ form.benefits.help_text }}</div>
+          {% if form.benefits.errors %}
+            <ul class="error-list">{% for err in form.benefits.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <span class="local-note">
+          <span class="local-note-dot" aria-hidden="true"></span>
+          Model NLP/ML dijalankan lokal dan riwayat pemeriksaan tersimpan ke SQLite.
+        </span>
+        <div class="form-footer-actions">
+          <a href="{% url 'detector:index' %}#analisis" class="btn-reset">Reset</a>
+          <button type="submit" class="btn-submit">
+            <span>Analisis lowongan</span>
+            <span class="submit-arrow" aria-hidden="true">&#8599;</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- PANEL HASIL PREDIKSI INSTAN -->
+    {% if result %}
+      <div id="hasil-prediksi" class="result-panel {% if result.is_fraud %}is-danger{% else %}is-normal{% endif %}" role="region" aria-label="Hasil deteksi lowongan">
+        <div class="result-top-row">
+          <div class="result-machine-meta">
+            Hasil Analisis Lowongan: <strong>{{ result.title }}</strong>
+          </div>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <span class="status-pill {% if result.is_fraud %}pill-danger{% else %}pill-normal{% endif %}">
+              {{ result.status_label }}
+            </span>
+            <span class="status-pill {% if result.risk_level == 'Tinggi' %}pill-danger{% elif result.risk_level == 'Sedang' %}pill-warn{% else %}pill-normal{% endif %}">
+              Risiko {{ result.risk_level }}
+            </span>
+          </div>
+        </div>
+
+        <div class="result-grid">
+          <div class="result-box">
+            <div class="result-prob-header">
+              <span class="result-prob-label">Probabilitas Penipuan</span>
+              <span class="result-prob-number">{{ result.fraud_probability_pct }}%</span>
+            </div>
+            <div class="result-progress-track" aria-label="Indikator probabilitas penipuan">
+              <div
+                class="result-progress-fill {% if result.risk_level == 'Tinggi' %}high{% elif result.risk_level == 'Sedang' %}medium{% else %}low{% endif %}"
+                style="width: {{ result.fraud_probability_pct|unlocalize }}%;"
+              ></div>
+            </div>
+            <div class="field-hint" style="margin-top: 0;">
+              Probabilitas lowongan asli: <strong>{{ result.legit_probability_pct }}%</strong> &middot; Model: {{ result.model_name }}
+            </div>
+          </div>
+
+          <div class="result-box result-rec-box">
+            <h3>Saran Verifikasi Keamanan Pelamar</h3>
+            <p>{{ result.recommendation }}</p>
+          </div>
+        </div>
+
+        <div class="param-chips">
+          {% for item in result.input_summary %}
+            <div class="param-chip">
+              <span class="param-chip-label">{{ item.label }}</span>
+              <span class="param-chip-value">{{ item.value }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- SEKSI 02 / 03: MODEL TRANSPARAN & VISUALISASI -->
+<section id="model" class="content-section">
+  <div class="section-card">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">MODEL TRANSPARAN</span>
+        <h2>Pelajari performa &amp; logika model</h2>
+        <p>Perbandingan objektif pada {{ dataset_info.test_rows_fmt }} data uji (split 80:20 stratified) dan visualisasi evaluasi aktual. Klik grafik untuk memperbesar.</p>
+      </div>
+      <div class="step-badge">
+        <span class="step-current">02</span>
+        <span class="step-total">/ 03</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model Klasifikasi</th>
+            <th>Accuracy</th>
+            <th>Precision (Palsu)</th>
+            <th>Recall (Palsu)</th>
+            <th>F1-Score (Palsu)</th>
+            <th>ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="{% if metrics_data.best_model_key == 'logistic_regression' %}row-model-best{% endif %}">
+            <td>{{ lr_metrics.model_name }}{% if metrics_data.best_model_key == 'logistic_regression' %} (Terpilih){% endif %}</td>
+            <td>{{ lr_metrics.accuracy_pct }}%</td>
+            <td>{{ lr_metrics.precision_pct }}%</td>
+            <td>{{ lr_metrics.recall_pct }}%</td>
+            <td>{{ lr_metrics.f1_score_pct }}%</td>
+            <td>{{ lr_metrics.roc_auc_pct }}%</td>
+          </tr>
+          <tr class="{% if metrics_data.best_model_key == 'complement_nb' %}row-model-best{% endif %}">
+            <td>{{ nb_metrics.model_name }}{% if metrics_data.best_model_key == 'complement_nb' %} (Terpilih){% endif %}</td>
+            <td>{{ nb_metrics.accuracy_pct }}%</td>
+            <td>{{ nb_metrics.precision_pct }}%</td>
+            <td>{{ nb_metrics.recall_pct }}%</td>
+            <td>{{ nb_metrics.f1_score_pct }}%</td>
+            <td>{{ nb_metrics.roc_auc_pct }}%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="charts-grid">
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div class="chart-title-group">
+            <span class="chart-index">01</span>
+            <h3>Confusion Matrix</h3>
+          </div>
+          <span class="chart-tag">KLASIFIKASI</span>
+        </div>
+        <p class="chart-desc">
+          Ringkasan TN={{ best_model_metrics.confusion_matrix.tn }}, FP={{ best_model_metrics.confusion_matrix.fp }}, FN={{ best_model_metrics.confusion_matrix.fn }}, TP={{ best_model_metrics.confusion_matrix.tp }} pada data uji.
+        </p>
+        <button
+          type="button"
+          class="chart-zoom-trigger"
+          data-lightbox-caption="01 Confusion Matrix — {{ best_model_metrics.model_name }}"
+          aria-label="Perbesar grafik Confusion Matrix"
+        >
+          <img src="{% static 'detector/confusion_matrix.png' %}" alt="Confusion Matrix {{ best_model_metrics.model_name }}">
+          <span class="chart-zoom-hint">Klik grafik untuk memperbesar</span>
+        </button>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div class="chart-title-group">
+            <span class="chart-index">02</span>
+            <h3>Indikator Kata &amp; Fitur Kunci</h3>
+          </div>
+          <span class="chart-tag">ANALISIS FITUR</span>
+        </div>
+        <p class="chart-desc">
+          Top 15 kata, frasa n-gram, atau fitur metadata yang paling kuat mendorong prediksi lowongan palsu.
+        </p>
+        <button
+          type="button"
+          class="chart-zoom-trigger"
+          data-lightbox-caption="02 Indikator Kata &amp; Fitur Kunci — {{ best_model_metrics.model_name }}"
+          aria-label="Perbesar grafik Indikator Kata dan Fitur Kunci"
+        >
+          <img src="{% static 'detector/feature_importance.png' %}" alt="Top 15 Indikator Kata dan Fitur Lowongan Palsu">
+          <span class="chart-zoom-hint">Klik grafik untuk memperbesar</span>
+        </button>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- SEKSI 03 / 03: ARSIP DETEKSI (RIWAYAT PEMERIKSAAN DATABASE) -->
+<section id="riwayat" class="content-section">
+  <div class="section-card">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">ARSIP DETEKSI</span>
+        <h2>Riwayat deteksi lowongan</h2>
+        <p>Daftar seluruh hasil analisis lowongan kerja yang tersimpan secara lokal di database.</p>
+      </div>
+      <div class="history-tools">
+        <form method="get" action="{% url 'detector:index' %}#riwayat" class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input
+            id="history-search"
+            class="search-input"
+            type="search"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Cari judul lowongan..."
+            aria-label="Cari judul lowongan"
+            autocomplete="off"
+          >
+        </form>
+        <span id="history-count" class="history-count-pill">{{ history_list|length }} analisis</span>
+        <div class="step-badge">
+          <span class="step-current">03</span>
+          <span class="step-total">/ 03</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-table-card">
+      {% if history_list %}
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Lowongan</th>
+                <th>Tanggal</th>
+                <th>Status</th>
+                <th>Risiko Palsu</th>
+                <th style="text-align: right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for entry in history_list %}
+                <tr data-history-row data-search-text="{{ entry.title }} {{ entry.employment_type }} {{ entry.required_experience }} {{ entry.status_label }}">
+                  <td>
+                    <div class="machine-cell">
+                      <span class="machine-avatar" aria-hidden="true">{{ entry.avatar_initial }}</span>
+                      <div>
+                        <span class="machine-name">{{ entry.title }}</span>
+                        <span class="machine-sub">{{ entry.employment_type }} &middot; {{ entry.required_experience }} &middot; Logo: {% if entry.has_company_logo %}Ya{% else %}Tidak{% endif %}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="date-cell">{{ entry.created_at|date:"d M Y, H:i" }} WIB</td>
+                  <td>
+                    <span class="status-pill {% if entry.prediction == 1 %}pill-danger{% else %}pill-normal{% endif %}">
+                      {{ entry.short_status }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="risk-value-indigo">{{ entry.fraud_probability_pct }}%</span>
+                    <span class="risk-level-sub">Risiko {{ entry.risk_level }}</span>
+                  </td>
+                  <td style="text-align: right;">
+                    <form method="post" action="{% url 'detector:delete_history' entry.pk %}">
+                      {% csrf_token %}
+                      <button type="submit" class="btn-delete" aria-label="Hapus riwayat {{ entry.title }}">Hapus</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div id="history-empty-filtered" class="empty-history" hidden>
+          Tidak ada entri riwayat yang cocok dengan kata kunci pencarian Anda.
+        </div>
+      {% else %}
+        <div class="empty-history">
+          Belum ada riwayat deteksi yang tersimpan. Jalankan analisis lowongan pada Seksi 01 di atas untuk menambahkan catatan baru.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "detector/base.html" %}
+{% load static %}
+
+{% block title %}Evaluasi Model — JobGuard{% endblock %}
+
+{% block hero %}
+<section class="hero hero-compact">
+  <div class="container">
+    <span class="eyebrow">EVALUASI &amp; VALIDASI OBJEKTIF</span>
+    <h1>Transparansi performa model NLP &amp; ML.</h1>
+    <p class="hero-subtitle" style="margin-bottom: 0;">
+      Seluruh metrik bersumber langsung dari pengujian pada {{ dataset_info.test_rows_fmt }} data uji (stratified split 80:20, bebas data leakage) di <code>artifacts/metrics.json</code>.
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="content-section" style="margin-top: 2rem;">
+  <div class="kpi-grid" aria-label="Ringkasan metrik model terbaik">
+    <div class="kpi-card">
+      <div class="kpi-label">Accuracy</div>
+      <div class="kpi-value">{{ best_model_metrics.accuracy_pct }}%</div>
+      <div class="kpi-sub">Akurasi keseluruhan</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Precision (Palsu)</div>
+      <div class="kpi-value">{{ best_model_metrics.precision_pct }}%</div>
+      <div class="kpi-sub">Ketepatan deteksi palsu</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Recall (Palsu)</div>
+      <div class="kpi-value">{{ best_model_metrics.recall_pct }}%</div>
+      <div class="kpi-sub">Cakupan lowongan palsu</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">F1-Score (Palsu)</div>
+      <div class="kpi-value">{{ best_model_metrics.f1_score_pct }}%</div>
+      <div class="kpi-sub">Keseimbangan Precision &amp; Recall</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ROC-AUC</div>
+      <div class="kpi-value">{{ best_model_metrics.roc_auc_pct }}%</div>
+      <div class="kpi-sub">Daya pisah antar kelas</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">PERBANDINGAN MODEL</span>
+        <h2>{{ lr_metrics.model_name }} vs {{ nb_metrics.model_name }}</h2>
+        <p>Evaluasi pada data uji identik ({{ dataset_info.test_rows_fmt }} data; {{ dataset_info.test_frauds }} kasus lowongan palsu aktual).</p>
+      </div>
+      <span class="status-pill pill-normal">{{ total_history_count }} riwayat tersimpan</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>Precision (Palsu)</th>
+            <th>Recall (Palsu)</th>
+            <th>F1-Score (Palsu)</th>
+            <th>ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="{% if metrics_data.best_model_key == 'logistic_regression' %}row-model-best{% endif %}">
+            <td>{{ lr_metrics.model_name }}{% if metrics_data.best_model_key == 'logistic_regression' %} (Terpilih){% endif %}</td>
+            <td>{{ lr_metrics.accuracy_pct }}%</td>
+            <td>{{ lr_metrics.precision_pct }}%</td>
+            <td>{{ lr_metrics.recall_pct }}%</td>
+            <td>{{ lr_metrics.f1_score_pct }}%</td>
+            <td>{{ lr_metrics.roc_auc_pct }}%</td>
+          </tr>
+          <tr class="{% if metrics_data.best_model_key == 'complement_nb' %}row-model-best{% endif %}">
+            <td>{{ nb_metrics.model_name }}{% if metrics_data.best_model_key == 'complement_nb' %} (Terpilih){% endif %}</td>
+            <td>{{ nb_metrics.accuracy_pct }}%</td>
+            <td>{{ nb_metrics.precision_pct }}%</td>
+            <td>{{ nb_metrics.recall_pct }}%</td>
+            <td>{{ nb_metrics.f1_score_pct }}%</td>
+            <td>{{ nb_metrics.roc_auc_pct }}%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-wrap" style="margin-top: 1.5rem;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Peringkat</th>
+            <th>Kategori Fitur</th>
+            <th>Kata / Fitur Indikator</th>
+            <th>Bobot Log-Odds (Palsu)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for feat in top_features %}
+            <tr>
+              <td>#{{ feat.rank }}</td>
+              <td>{{ feat.category }}</td>
+              <td><strong>{{ feat.label_id }}</strong></td>
+              <td>+{{ feat.weight }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="charts-grid">
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div class="chart-title-group">
+            <span class="chart-index">01</span>
+            <h3>Confusion Matrix</h3>
+          </div>
+          <span class="chart-tag">KLASIFIKASI</span>
+        </div>
+        <p class="chart-desc">
+          TN={{ best_model_metrics.confusion_matrix.tn }} &middot; FP={{ best_model_metrics.confusion_matrix.fp }} &middot; FN={{ best_model_metrics.confusion_matrix.fn }} &middot; TP={{ best_model_metrics.confusion_matrix.tp }}
+        </p>
+        <button
+          type="button"
+          class="chart-zoom-trigger"
+          data-lightbox-caption="01 Confusion Matrix — {{ best_model_metrics.model_name }}"
+          aria-label="Perbesar grafik Confusion Matrix"
+        >
+          <img src="{% static 'detector/confusion_matrix.png' %}" alt="Confusion Matrix {{ best_model_metrics.model_name }}">
+          <span class="chart-zoom-hint">Klik grafik untuk memperbesar</span>
+        </button>
+      </article>
+
+      <article class="chart-card">
+        <div class="chart-heading">
+          <div class="chart-title-group">
+            <span class="chart-index">02</span>
+            <h3>Indikator Kata &amp; Fitur Kunci</h3>
+          </div>
+          <span class="chart-tag">ANALISIS FITUR</span>
+        </div>
+        <p class="chart-desc">
+          Top 15 kata atau fitur paling berpengaruh terhadap prediksi lowongan kerja palsu.
+        </p>
+        <button
+          type="button"
+          class="chart-zoom-trigger"
+          data-lightbox-caption="02 Indikator Kata &amp; Fitur Kunci — {{ best_model_metrics.model_name }}"
+          aria-label="Perbesar grafik Indikator Kata dan Fitur Kunci"
+        >
+          <img src="{% static 'detector/feature_importance.png' %}" alt="Top 15 Indikator Kata dan Fitur Lowongan Palsu">
+          <span class="chart-zoom-hint">Klik grafik untuk memperbesar</span>
+        </button>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}
